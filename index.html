@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SS Champions Winner - Rankings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Gaya Kustom untuk skema warna gelap yang lebih dalam */
+        :root {
+            --bg-dark: #121212;
+            --surface-dark: #1e1e1e;
+            --text-light: #e0e0e0;
+            --accent-yellow: #facc15;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: sans-serif;
+        }
+        .header-bg {
+            background-color: var(--surface-dark);
+        }
+        /* Style Navigasi dan Animasi Tombol */
+        .nav-link {
+            color: var(--text-light);
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .nav-link.active {
+            color: var(--accent-yellow);
+            border-bottom: 2px solid var(--accent-yellow);
+        }
+        .card-bg {
+            background-color: var(--surface-dark);
+        }
+        .rank-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background-color 0.2s, box-shadow 0.2s;
+            /* Tambahkan min-width agar elemen tidak pecah saat digeser */
+            min-width: 500px; 
+        }
+        .rank-row:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        /* Efek Glow Kuning pada Top 3 saat hover */
+        .rank-1:hover, .rank-2:hover, .rank-3:hover {
+            box-shadow: 0 0 10px rgba(250, 202, 21, 0.3);
+        }
+
+        .rank-1 { background-color: rgba(255, 215, 0, 0.1); }
+        .rank-2 { background-color: rgba(192, 192, 192, 0.1); }
+        .rank-3 { background-color: rgba(205, 127, 50, 0.1); }
+        
+        /* Style untuk Pemain yang Off */
+        .player-off {
+            opacity: 0.5;
+            color: #a0a0a0;
+        }
+        .player-off .font-bold, .player-off .text-gray-400 {
+            color: inherit !important;
+        }
+
+        .tier-tag {
+            background-color: #3f3f46;
+            color: var(--text-light);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+            margin-bottom: 4px;
+            display: inline-block;
+        }
+        .admin-section {
+            display: none;
+            background-color: #262626;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        /* Keyframes dan Animasi */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.3); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes slow-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-slow-spin {
+            animation: slow-spin 20s linear infinite;
+            display: inline-block;
+        }
+        
+        /* Style untuk tombol kategori ranking yang aktif */
+        .ranking-category-btn.active-category {
+            background-color: var(--accent-yellow);
+            color: var(--surface-dark);
+            box-shadow: 0 0 8px rgba(250, 202, 21, 0.5);
+        }
+        
+        /* --- Gaya Khusus Minecraft Credit --- */
+        .minecraft-header {
+            color: #AA0; /* Kuning Minecraft */
+            text-shadow: 2px 2px #3F3F3F; /* Shadow untuk kesan 3D */
+            font-family: monospace; /* Font mirip piksel */
+            letter-spacing: 1px;
+        }
+        .minecraft-card {
+            background-color: #4C4C4C; /* Abu-abu batu */
+            border: 4px solid #1C1C1C; /* Border gelap */
+            box-shadow: 4px 4px 0 #1C1C1C; /* Shadow piksel */
+            cursor: pointer; /* Menandakan bisa diklik */
+        }
+        .minecraft-card:hover {
+            transform: translate(-2px, -2px); /* Efek melayang piksel */
+            box-shadow: 6px 6px 0 #1C1C1C;
+        }
+        .kaizo-theme {
+            background-color: #6A3A22; /* Cokelat Kayu */
+            border-color: #382012;
+            color: #E0E0E0;
+        }
+        .vell-theme {
+            background-color: #4C7339; /* Hijau Rumput */
+            border-color: #2D4021;
+            color: #FFF;
+        }
+        .pixel-icon {
+            filter: drop-shadow(1px 1px 0 #1C1C1C);
+        }
+
+        /* Gaya Pop-up Motivasi ala Minecraft */
+        .modal-popup {
+            background-color: #1c1c1c; /* Background gelap */
+            border: 4px solid #3f3f3f; /* Border batu */
+            color: #fff;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 30px;
+            max-width: 90%;
+            width: 450px;
+            z-index: 1000;
+            text-align: center;
+            box-shadow: 6px 6px 0 #0a0a0a;
+            animation: fadeIn 0.3s;
+        }
+        .modal-popup button {
+            background-color: #555;
+            border: 2px solid #333;
+            color: #fff;
+            padding: 8px 15px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .modal-popup button:hover {
+            background-color: #777;
+        }
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            animation: fadeIn 0.3s;
+        }
+        /* --- Akhir Gaya Khusus --- */
+    </style>
+</head>
+<body class="font-sans">
+
+    <header class="header-bg shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between p-4">
+            <h1 class="text-3xl font-bold text-white mb-2 md:mb-0">SS CHAMPIONS WINNER</h1>
+            <nav class="flex flex-wrap justify-center gap-2 md:space-x-4 items-center">
+                <a href="#" class="nav-link" id="homeLink">Home</a>
+                <a href="#" class="nav-link" id="rankingsLink">Rankings</a>
+                <a href="#" class="nav-link" id="gbSastraLink" onclick="showMaintenanceModal()">GB Sastra</a>
+                <a href="#" class="nav-link" id="listPemainLink">List Pemain</a>
+                <a href="#" class="nav-link" id="creditLink">Credit</a>
+                <button id="adminButton" class="bg-gray-700 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                    Admin Login
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6">
+        
+        <div id="homeSection" class="hidden">
+            <div class="flex flex-col items-center justify-center py-20">
+                
+                <div class="relative w-full max-w-2xl fade-in" style="animation-delay: 0.2s;">
+                    <span class="absolute inset-0 bg-yellow-500 rounded-2xl opacity-75 animate-pulse-ring" style="animation-delay: 0.5s;"></span>
+                    <span class="absolute inset-0 bg-yellow-500 rounded-2xl opacity-75 animate-pulse-ring" style="animation-delay: 1.5s;"></span>
+
+                    <div class="relative card-bg border border-yellow-500/50 p-10 rounded-2xl shadow-2xl transition duration-500 hover:shadow-yellow-500/30">
+                        <p class="text-sm font-semibold text-yellow-400 mb-2 uppercase tracking-widest">MOTIVASI HARI INI</p>
+                        <h2 class="text-4xl font-extrabold text-white mb-4 leading-tight">
+                            "Kunci Sukses bukanlah kecepatan, tapi Konsistensi. Teruslah berjuang!"
+                        </h2>
+                        <p class="text-base text-gray-400">
+                            Setiap tier yang kamu raih adalah bukti dari kerja keras yang tak pernah berhenti. Jadilah yang terbaik, setiap hari.
+                        </p>
+                        <div class="mt-6 flex justify-end">
+                            <button onclick="document.getElementById('rankingsLink').click()" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-6 rounded-lg transition duration-200 transform hover:scale-105 active:scale-95">
+                                Lihat Peringkat Sekarang 🚀
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div id="rankingSection" class="hidden">
+            <div id="rankingCategoryButtons" class="flex flex-wrap gap-2 mb-6 border-b border-gray-700 pb-2">
+                <button class="ranking-category-btn px-4 py-2 text-sm font-semibold rounded bg-gray-800 transition duration-200 hover:bg-gray-700 active:scale-95 active-category" data-category="overall">Overall</button>
+                <button class="ranking-category-btn px-4 py-2 text-sm font-semibold rounded bg-gray-800 hover:bg-gray-700 transition duration-200 active:scale-95" data-category="macePvp">Mace Pvp</button>
+                <button class="ranking-category-btn px-4 py-2 text-sm font-semibold rounded bg-gray-800 hover:bg-gray-700 transition duration-200 active:scale-95" data-category="crystalPvp">Crystal Pvp</button>
+                <button class="ranking-category-btn px-4 py-2 text-sm font-semibold rounded bg-gray-800 hover:bg-gray-700 transition duration-200 active:scale-95" data-category="swordPvp">Sword Pvp</button>
+            </div>
+
+            <div class="card-bg rounded-lg shadow-xl p-4">
+                <h2 id="rankingTitle" class="text-2xl font-bold mb-4 flex items-center">
+                    <span class="animate-slow-spin mr-2 text-yellow-500">🏆</span> Overall Champions
+                </h2>
+                
+                <div class="overflow-x-auto">
+                    <div class="flex items-center text-sm font-semibold uppercase text-gray-400 border-b border-gray-600 pb-2 mb-2 rank-row">
+                        <span class="w-10 text-center">#</span>
+                        <span class="w-48">Player</span>
+                        <span class="w-24">Region</span>
+                        <span class="w-20 text-center">Status</span>
+                        <span class="flex-1 text-right pr-4">Tiers & Achievements</span>
+                    </div>
+
+                    <div id="rankingsList">
+                        </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <div id="listPemainSection" class="hidden">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-gray-700 pb-2">Daftar Semua Pemain</h2>
+
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-3 text-green-400 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                    Pemain Aktif
+                </h3>
+                <div id="listAktif" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    </div>
+            </div>
+
+            <div class="mb-8">
+                <h3 class="text-xl font-bold mb-3 text-red-400 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                    Pemain Tidak Aktif (Off)
+                </h3>
+                <div id="listTidakAktif" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    </div>
+            </div>
+        </div>
+        
+        <div id="creditSection" class="hidden">
+            <h2 class="text-4xl font-extrabold mb-8 pb-3 border-b-4 border-gray-600 minecraft-header">
+                [Credit] Thanks to our Builders
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <div id="kaizoCard" class="p-6 rounded-lg minecraft-card kaizo-theme" onclick="showMotivation('kaizo')">
+                    <h3 class="text-2xl font-bold mb-2 flex items-center text-yellow-300">
+                        <span class="text-3xl mr-3 pixel-icon">⛏️</span> Kaizo
+                    </h3>
+                    <p class="text-lg font-mono text-gray-100">Pacar alya Developer WebSite</p>
+                    <p class="text-sm mt-3 text-yellow-500 font-bold">[Click for Motivation]</p>
+                </div>
+                
+                <div id="vellCard" class="p-6 rounded-lg minecraft-card vell-theme" onclick="showMotivation('vell')">
+                    <h3 class="text-2xl font-bold mb-2 flex items-center text-green-200">
+                        <span class="text-3xl mr-3 pixel-icon">🌿</span> Vell
+                    </H3>
+                    <p class="text-lg font-mono text-white">My bestfriend</p>
+                    <p class="text-sm mt-3 text-yellow-500 font-bold">[Click for Motivation]</p>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div id="loginForm" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
+            <div class="card-bg p-8 rounded-lg shadow-2xl w-full max-w-md fade-in">
+                <h2 class="text-2xl font-bold mb-6 text-center text-yellow-400">Admin Login</h2>
+                <div id="loginMessage" class="mb-4 text-red-400 text-sm hidden"></div>
+                <form id="adminLoginForm">
+                    <div class="mb-4">
+                        <label for="username" class="block text-sm font-medium mb-2">Username</label>
+                        <input type="text" id="username" name="username" class="w-full p-3 rounded bg-gray-700 border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500 text-white" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="block text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="password" name="password" class="w-full p-3 rounded bg-gray-700 border border-gray-600 focus:ring-yellow-500 focus:border-yellow-500 text-white" required>
+                    </div>
+                    <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                        Login
+                    </button>
+                    <button type="button" onclick="closeLogin()" class="w-full mt-3 bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                        Batal
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div id="adminSettings" class="admin-section mt-8">
+            <div class="flex justify-between items-center mb-6 border-b border-gray-600 pb-4">
+                <h2 class="text-3xl font-bold text-yellow-400">⚙️ Admin Settings</h2>
+                <button onclick="logoutAdmin()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                    Logout
+                </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-6 pb-2 border-b border-gray-700">
+                <button onclick="showSettingTab('updateTier')" class="setting-tab px-4 py-2 text-sm font-semibold rounded transition duration-200 active:scale-95 bg-yellow-500 text-gray-900" data-tab="updateTier">
+                    Ubah Poin & Status
+                </button>
+                <button onclick="showSettingTab('setAchievements')" class="setting-tab px-4 py-2 text-sm font-semibold rounded transition duration-200 active:scale-95 bg-gray-700 hover:bg-gray-600" data-tab="setAchievements">
+                    Setting Tier Player
+                </button>
+                <button onclick="showSettingTab('addPlayer')" class="setting-tab px-4 py-2 text-sm font-semibold rounded transition duration-200 active:scale-95 bg-gray-700 hover:bg-gray-600" data-tab="addPlayer">
+                    Tambah Pemain Baru
+                </button>
+                <button onclick="showSettingTab('deletePlayer')" class="setting-tab px-4 py-2 text-sm font-semibold rounded transition duration-200 active:scale-95 bg-gray-700 hover:bg-gray-600" data-tab="deletePlayer">
+                    Hapus Pemain 🗑️
+                </button>
+            </div>
+
+            <div id="updateTier" class="setting-content">
+                <h3 class="text-xl font-bold mb-4">Ubah Poin, Tier, dan Status Pemain</h3>
+                <form id="formUpdateTier" class="space-y-4 bg-gray-700 p-6 rounded-lg">
+                    <div>
+                        <label for="playerSelect" class="block text-sm font-medium mb-1">Pilih Pemain</label>
+                        <select id="playerSelect" class="w-full p-3 rounded bg-gray-800 border border-gray-600">
+                            </select>
+                    </div>
+                    <div class="md:flex md:space-x-4 space-y-4 md:space-y-0">
+                        <div class="flex-1">
+                            <label for="categorySelect" class="block text-sm font-medium mb-1">Pilih Kategori Poin</label>
+                            <select id="categorySelect" class="w-full p-3 rounded bg-gray-800 border border-gray-600">
+                                <option value="points">Overall</option>
+                                <option value="macePvpPoints">Mace Pvp</option>
+                                <option value="crystalPvpPoints">Crystal Pvp</option>
+                                <option value="swordPvpPoints">Sword Pvp</option>
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                             <label for="newPoints" class="block text-sm font-medium mb-1">Poin Baru</label>
+                            <input type="number" id="newPoints" class="w-full p-3 rounded bg-gray-800 border border-gray-600" placeholder="Masukkan Poin Baru" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="statusSelect" class="block text-sm font-medium mb-1">Status Pemain</label>
+                        <select id="statusSelect" class="w-full p-3 rounded bg-gray-800 border border-gray-600">
+                            <option value="aktif">Aktif</option>
+                            <option value="off">Off (Tidak Bermain)</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                        💾 Update Poin & Status
+                    </button>
+                </form>
+            </div>
+            
+            <div id="setAchievements" class="setting-content hidden">
+                <h3 class="text-xl font-bold mb-4">Atur Tier/Pencapaian Spesifik Pemain</h3>
+                <form id="formSetAchievements" class="space-y-4 bg-gray-700 p-6 rounded-lg">
+                    <div>
+                        <label for="playerAchievementsSelect" class="block text-sm font-medium mb-1">Pilih Pemain</label>
+                        <select id="playerAchievementsSelect" class="w-full p-3 rounded bg-gray-800 border border-gray-600">
+                            </select>
+                    </div>
+                    <div>
+                        <label for="currentAchievements" class="block text-sm font-medium mb-1">Tier yang Telah Dicapai (Dipisahkan koma)</label>
+                        <input type="text" id="currentAchievements" class="w-full p-3 rounded bg-gray-800 border border-gray-600" placeholder="Contoh: HT1, LT2, HT3" required>
+                        <p class="text-xs text-gray-400 mt-1">Pastikan format penulisan tier benar (misalnya: HT1, LT1, LT2).</p>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                        ⭐ Simpan Tier/Pencapaian
+                    </button>
+                </form>
+            </div>
+            
+            <div id="addPlayer" class="setting-content hidden">
+                <h3 class="text-xl font-bold mb-4">Tambah Pemain Baru ke Peringkat</h3>
+                <form id="formAddPlayer" class="space-y-4 bg-gray-700 p-6 rounded-lg">
+                    <div>
+                        <label for="newPlayerName" class="block text-sm font-medium mb-1">Nama Pemain</label>
+                        <input type="text" id="newPlayerName" class="w-full p-3 rounded bg-gray-800 border border-gray-600" placeholder="Contoh: RelyWinner" required>
+                    </div>
+                    <div class="md:flex md:space-x-4 space-y-4 md:space-y-0">
+                        <div class="flex-1">
+                            <label for="newPlayerRegion" class="block text-sm font-medium mb-1">Region</label>
+                            <select id="newPlayerRegion" class="w-full p-3 rounded bg-gray-800 border border-gray-600">
+                                <option>NA</option>
+                                <option>EU</option>
+                                <option>SEA</option>
+                                <option>ID</option>
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                            <label for="initialPoints" class="block text-sm font-medium mb-1">Poin Awal Overall</label>
+                            <input type="number" id="initialPoints" class="w-full p-3 rounded bg-gray-800 border border-gray-600" value="100" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                        ➕ Add Player
+                    </button>
+                </form>
+            </div>
+            
+            <div id="deletePlayer" class="setting-content hidden">
+                <h3 class="text-xl font-bold mb-4 text-red-400">Hapus Pemain dari Daftar Permanen</h3>
+                <form id="formDeletePlayer" class="space-y-4 bg-gray-700 p-6 rounded-lg">
+                    <div>
+                        <label for="playerDeleteSelect" class="block text-sm font-medium mb-1">Pilih Pemain yang Akan Dihapus</label>
+                        <select id="playerDeleteSelect" class="w-full p-3 rounded bg-gray-800 border border-gray-600">
+                            </select>
+                    </div>
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded transition duration-200 transform hover:scale-105 active:scale-95">
+                        🗑️ Hapus Pemain
+                    </button>
+                    <p class="text-xs text-gray-400 mt-2 p-2 bg-gray-800 rounded">
+                        ⚠️ **Perhatian:** Tindakan ini tidak dapat dibatalkan dan akan menghapus semua data pemain.
+                    </p>
+                </form>
+            </div>
+
+        </div>
+
+    </main>
+    
+    <div id="mainModal" class="hidden">
+        <div class="popup-overlay" onclick="closeModal()"></div>
+        <div class="modal-popup">
+            <h3 id="modalTitle" class="text-3xl font-extrabold minecraft-header mb-4"></h3>
+            <p id="modalContent" class="text-lg mb-4"></p>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Pemain Global dengan Poin Multi-Kategori yang diperbarui
+        let playersData = [
+            { id: 1, name: 'Marlowww', region: 'NA', points: 470, macePvpPoints: 150, crystalPvpPoints: 160, swordPvpPoints: 160, tier: 'Combat Grandmaster', tiersAchieved: ['HT1', 'LT1', 'LT2'], isOff: false },
+            { id: 2, name: 'ItzReaLMe', region: 'NA', points: 330, macePvpPoints: 50, crystalPvpPoints: 180, swordPvpPoints: 100, tier: 'Combat Grandmaster', tiersAchieved: ['HT1', 'LT2'], isOff: true },
+            { id: 3, name: 'Swight', region: 'NA', points: 290, macePvpPoints: 120, crystalPvpPoints: 80, swordPvpPoints: 90, tier: 'Combat Master', tiersAchieved: ['HT2', 'LT3'], isOff: false },
+            { id: 4, name: 'coldified', region: 'EU', points: 256, macePvpPoints: 100, crystalPvpPoints: 100, swordPvpPoints: 56, tier: 'Combat Master', tiersAchieved: ['HT2', 'HT3', 'LT1'], isOff: false },
+            { id: 5, name: 'Rely', region: 'ID', points: 400, macePvpPoints: 200, crystalPvpPoints: 100, swordPvpPoints: 100, tier: 'Combat Grandmaster', tiersAchieved: ['HT1', 'LT1'], isOff: false },
+            { id: 6, name: 'Nux707', region: 'SEA', points: 50, macePvpPoints: 50, crystalPvpPoints: 0, swordPvpPoints: 0, tier: 'Newcomer', tiersAchieved: [], isOff: true },
+        ];
+        
+        let currentCategory = 'points'; // Default: points (Overall)
+        
+        // Mapping untuk menampilkan nama kategori di UI
+        const categoryNameMap = {
+            'points': 'Overall Champions',
+            'macePvpPoints': 'Mace Pvp Champions',
+            'crystalPvpPoints': 'Crystal Pvp Champions',
+            'swordPvpPoints': 'Sword Pvp Champions'
+        };
+
+        // --- Fungsi-fungsi Utilitas dan Rendering ---
+
+        function getPlayerAvatar(name) {
+            const colors = ['facc15', 'c0c0c0', 'cd7f32', '4f46e5', '10b981', 'fb7185', 'a78bfa'];
+            const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            const color = colors[hash % colors.length];
+            const initials = name.replace(/[^A-Za-z0-9]/g, '').substring(0, 2); 
+            return `https://ui-avatars.com/api/?name=${initials}&background=${color}&color=000&size=40`;
+        }
+
+        function getTierName(points) {
+            if (points >= 400) return 'Combat Grandmaster';
+            if (points >= 250) return 'Combat Master';
+            if (points >= 150) return 'Combat Elite';
+            return 'Newcomer';
+        }
+
+        // Render Tabel Ranking berdasarkan kategori yang aktif
+        function renderRankings(category = currentCategory) {
+            currentCategory = category;
+            const listEl = document.getElementById('rankingsList');
+            const titleEl = document.getElementById('rankingTitle');
+            listEl.innerHTML = '';
+            
+            // Atur Judul berdasarkan categoryNameMap
+            titleEl.innerHTML = `<span class="animate-slow-spin mr-2 text-yellow-500">🏆</span> ${categoryNameMap[category]}`;
+            
+            // Urutkan data berdasarkan kategori poin yang aktif
+            const sortedPlayers = [...playersData].sort((a, b) => b[category] - a[category]);
+
+            sortedPlayers.forEach((p, index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                if (rank === 1) rankClass = 'rank-1';
+                else if (rank === 2) rankClass = 'rank-2';
+                else if (rank === 3) rankClass = 'rank-3';
+
+                const offClass = p.isOff ? 'player-off' : '';
+                const statusText = p.isOff ? '<span class="text-red-400">OFF</span>' : '<span class="text-green-400">AKTIF</span>';
+                const regionBg = p.region === 'NA' ? 'bg-red-500' : p.region === 'EU' ? 'bg-green-500' : 'bg-blue-500';
+                
+                // Ambil Poin dan Tier berdasarkan kategori saat ini
+                const currentPoints = p[category] || 0;
+                const currentTier = getTierName(currentPoints);
+                
+                // TiersAchieved hanya ditampilkan di Overall (Points)
+                const tiersHtml = category === 'points' 
+                    ? p.tiersAchieved.map(tier => `<span class="tier-tag">${tier}</span>`).join('')
+                    : `<span class="tier-tag">${currentTier.split(' ')[1] || currentTier}</span>`;
+                
+                // Tentukan nama kategori pendek untuk ditampilkan di kartu ranking
+                let categoryShortName = category.replace('Points', '').toUpperCase();
+                if (category === 'points') categoryShortName = 'OVERALL';
+
+                listEl.innerHTML += `
+                    <div class="rank-row flex items-center py-3 ${rankClass} ${offClass}">
+                        <span class="w-10 text-center text-xl font-extrabold ${rank === 1 ? 'text-yellow-400' : rank === 2 ? 'text-gray-300' : rank === 3 ? 'text-amber-600' : 'text-gray-400'}">${rank}.</span>
+                        <div class="w-48 flex items-center">
+                            <img src="${getPlayerAvatar(p.name)}" alt="Avatar" class="w-8 h-8 rounded-full mr-3">
+                            <div>
+                                <p class="font-bold">${p.name} ${p.isOff ? '(Off)' : ''}</p>
+                                <p class="text-xs text-gray-400">${currentTier} (${currentPoints} points)</p>
+                            </div>
+                        </div>
+                        <span class="w-24 ${regionBg} text-white text-xs font-bold px-2 py-1 rounded text-center">${p.region}</span>
+                        <span class="w-20 text-center font-semibold text-xs">${statusText}</span>
+                        <div class="flex-1 text-right flex flex-wrap justify-end">
+                            ${tiersHtml}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Perbarui tombol aktif
+            document.querySelectorAll('.ranking-category-btn').forEach(btn => {
+                btn.classList.remove('active-category', 'bg-gray-700');
+                btn.classList.add('bg-gray-800');
+                
+                // Cek data-category di tombol (contoh: 'macePvp')
+                const btnCategoryKey = btn.getAttribute('data-category');
+                
+                // Konversi tombol ke key poin yang sesuai (contoh: 'macePvp' -> 'macePvpPoints')
+                const pointKey = btnCategoryKey === 'overall' ? 'points' : `${btnCategoryKey}Points`;
+
+                if (pointKey === category) {
+                    btn.classList.add('active-category');
+                    btn.classList.remove('bg-gray-800');
+                }
+            });
+        }
+        
+        // Render List Pemain Aktif/Tidak Aktif
+        function renderListPemain() {
+            const listAktifEl = document.getElementById('listAktif');
+            const listTidakAktifEl = document.getElementById('listTidakAktif');
+            
+            listAktifEl.innerHTML = '';
+            listTidakAktifEl.innerHTML = '';
+
+            const activePlayers = playersData.filter(p => !p.isOff).sort((a, b) => a.name.localeCompare(b.name));
+            const inactivePlayers = playersData.filter(p => p.isOff).sort((a, b) => a.name.localeCompare(b.name));
+
+            const generatePlayerCard = (p) => {
+                const regionBg = p.region === 'NA' ? 'bg-red-500' : p.region === 'EU' ? 'bg-green-500' : 'bg-blue-500';
+                return `
+                    <div class="card-bg p-4 rounded-lg shadow-md flex flex-col items-center text-center hover:scale-[1.02] transition duration-200 ${p.isOff ? 'opacity-60' : ''}">
+                        <img src="${getPlayerAvatar(p.name)}" alt="Avatar" class="w-16 h-16 rounded-full mb-3 border-2 ${p.isOff ? 'border-gray-500' : 'border-yellow-500'}">
+                        <p class="font-bold text-lg">${p.name}</p>
+                        <span class="text-xs ${regionBg} text-white font-bold px-2 py-1 rounded mt-1">${p.region}</span>
+                        <p class="text-sm text-gray-400 mt-2">${getTierName(p.points)}</p>
+                    </div>
+                `;
+            };
+
+            activePlayers.forEach(p => {
+                listAktifEl.innerHTML += generatePlayerCard(p);
+            });
+
+            inactivePlayers.forEach(p => {
+                listTidakAktifEl.innerHTML += generatePlayerCard(p);
+            });
+            
+            if (activePlayers.length === 0) {
+                listAktifEl.innerHTML = '<p class="text-gray-500 col-span-4">Tidak ada pemain aktif saat ini.</p>';
+            }
+            if (inactivePlayers.length === 0) {
+                listTidakAktifEl.innerHTML = '<p class="text-gray-500 col-span-4">Tidak ada pemain yang sedang non-aktif.</p>';
+            }
+        }
+        
+        // Render Options di Admin Settings
+        function renderAdminOptions() {
+            const updateSelectEl = document.getElementById('playerSelect');
+            const deleteSelectEl = document.getElementById('playerDeleteSelect');
+            const achievementsSelectEl = document.getElementById('playerAchievementsSelect');
+            const categorySelectEl = document.getElementById('categorySelect');
+
+            updateSelectEl.innerHTML = '';
+            deleteSelectEl.innerHTML = '';
+            achievementsSelectEl.innerHTML = '';
+            
+            const sortedPlayers = [...playersData].sort((a, b) => a.name.localeCompare(b.name));
+            
+            sortedPlayers.forEach(p => {
+                // Untuk Update Poin
+                let updateOption = document.createElement('option');
+                updateOption.value = p.name;
+                updateOption.textContent = p.name;
+                updateSelectEl.appendChild(updateOption);
+                
+                // Untuk Hapus Pemain
+                let deleteOption = document.createElement('option');
+                deleteOption.value = p.name;
+                deleteOption.textContent = p.name;
+                deleteSelectEl.appendChild(deleteOption);
+                
+                // Untuk Setting Tier Player
+                let achievementOption = document.createElement('option');
+                achievementOption.value = p.name;
+                achievementOption.textContent = p.name;
+                achievementsSelectEl.appendChild(achievementOption);
+            });
+            
+            // Perbarui opsi di Category Select Admin
+            categorySelectEl.innerHTML = `
+                <option value="points">Overall</option>
+                <option value="macePvpPoints">Mace Pvp</option>
+                <option value="crystalPvpPoints">Crystal Pvp</option>
+                <option value="swordPvpPoints">Sword Pvp</option>
+            `;
+            
+            // Set status dan poin default
+            if (sortedPlayers.length > 0) {
+                updatePlayerFormFields(sortedPlayers[0].name); 
+                updateAchievementsFormFields(sortedPlayers[0].name); 
+            }
+        }
+
+        // --- Fungsi Setup UI dan Navigasi ---
+
+        let isAdminLoggedIn = false;
+        
+        // Elemen-elemen
+        const listPemainLink = document.getElementById('listPemainLink');
+        const listPemainSection = document.getElementById('listPemainSection');
+        const creditLink = document.getElementById('creditLink');
+        const creditSection = document.getElementById('creditSection');
+        const adminButton = document.getElementById('adminButton');
+        const loginForm = document.getElementById('loginForm');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const adminSettings = document.getElementById('adminSettings');
+        const homeSection = document.getElementById('homeSection');
+        const rankingSection = document.getElementById('rankingSection');
+        const homeLink = document.getElementById('homeLink');
+        const rankingsLink = document.getElementById('rankingsLink');
+        const formUpdateTier = document.getElementById('formUpdateTier');
+        const formAddPlayer = document.getElementById('formAddPlayer');
+        const formDeletePlayer = document.getElementById('formDeletePlayer');
+        const formSetAchievements = document.getElementById('formSetAchievements'); 
+        const loginMessage = document.getElementById('loginMessage');
+        const rankingCategoryButtons = document.getElementById('rankingCategoryButtons');
+        
+        // Modal
+        const mainModal = document.getElementById('mainModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+
+
+        // Fungsi untuk mengontrol tampilan section
+        function showSection(sectionId) {
+            homeSection.classList.add('hidden');
+            rankingSection.classList.add('hidden');
+            listPemainSection.classList.add('hidden');
+            creditSection.classList.add('hidden');
+            adminSettings.style.display = 'none';
+            
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            if (sectionId === 'home') {
+                homeSection.classList.remove('hidden');
+                homeLink.classList.add('active');
+            } else if (sectionId === 'rankings') {
+                rankingSection.classList.remove('hidden');
+                rankingsLink.classList.add('active');
+                renderRankings(); // Render dengan kategori default
+            } else if (sectionId === 'list') {
+                listPemainSection.classList.remove('hidden');
+                listPemainLink.classList.add('active');
+                renderListPemain();
+            } else if (sectionId === 'credit') {
+                creditSection.classList.remove('hidden');
+                creditLink.classList.add('active');
+            } else if (sectionId === 'settings' && isAdminLoggedIn) {
+                adminSettings.style.display = 'block';
+                renderAdminOptions(); 
+            }
+        }
+
+        // Event listener untuk tombol kategori Ranking
+        rankingCategoryButtons.addEventListener('click', (e) => {
+            const btn = e.target.closest('.ranking-category-btn');
+            if (btn) {
+                const category = btn.getAttribute('data-category');
+                // Map dari nama kategori tombol ('macePvp') ke properti data ('macePvpPoints')
+                const categoryKey = category === 'overall' ? 'points' : `${category}Points`;
+                renderRankings(categoryKey);
+            }
+        });
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const linkId = link.id;
+                
+                // Cek jika ini bukan link 'GB Sastra'
+                if (linkId !== 'gbSastraLink') {
+                    e.preventDefault();
+                    if (linkId === 'homeLink') {
+                        showSection('home');
+                    } else if (linkId === 'rankingsLink') {
+                        showSection('rankings');
+                    } else if (linkId === 'listPemainLink') {
+                        showSection('list');
+                    } else if (linkId === 'creditLink') {
+                        showSection('credit');
+                    }
+                }
+                // Link 'GB Sastra' ditangani oleh fungsi showMaintenanceModal()
+            });
+        });
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAdminOptions(); 
+            showSection('home');
+        });
+
+
+        // --- Logika Admin ---
+
+        // Fungsi yang dipanggil saat memilih pemain di form Update Poin
+        function updatePlayerFormFields(playerName) {
+            const player = playersData.find(p => p.name === playerName);
+            const categoryKey = document.getElementById('categorySelect').value;
+            
+            if (player) {
+                document.getElementById('statusSelect').value = player.isOff ? 'off' : 'aktif';
+                document.getElementById('newPoints').value = player[categoryKey] !== undefined ? player[categoryKey] : 0;
+            }
+        }
+        
+        // Fungsi yang dipanggil saat memilih pemain di form Setting Tier
+        function updateAchievementsFormFields(playerName) {
+            const player = playersData.find(p => p.name === playerName);
+            
+            if (player) {
+                // Tampilkan daftar tier yang sudah ada, dipisahkan koma
+                document.getElementById('currentAchievements').value = player.tiersAchieved.join(', ');
+            }
+        }
+
+        // Event listener untuk mengubah status/poin saat pemain dipilih di tab Update
+        document.getElementById('playerSelect').addEventListener('change', (e) => {
+            // Selalu set kategori ke 'Overall' (points) saat pemain baru dipilih
+            document.getElementById('categorySelect').value = 'points'; 
+            updatePlayerFormFields(e.target.value);
+        });
+        
+        // Event listener untuk mengubah poin saat kategori dipilih
+        document.getElementById('categorySelect').addEventListener('change', (e) => {
+            const playerName = document.getElementById('playerSelect').value;
+            updatePlayerFormFields(playerName);
+        });
+        
+        // Event listener untuk mengubah daftar tier saat pemain dipilih di tab Setting Tier
+        document.getElementById('playerAchievementsSelect').addEventListener('change', (e) => {
+            updateAchievementsFormFields(e.target.value);
+        });
+
+        // --- Auth dan Navigasi Admin ---
+        
+        adminButton.addEventListener('click', () => {
+            if (!isAdminLoggedIn) {
+                loginForm.classList.remove('hidden');
+                loginForm.classList.add('fade-in'); 
+                loginMessage.classList.add('hidden');
+            }
+        });
+        
+        function closeLogin() {
+            loginForm.classList.add('hidden');
+            loginForm.classList.remove('fade-in');
+        }
+
+        adminLoginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Kredensial Admin
+            const ADMIN_USER = 'Vell';
+            const ADMIN_PASS = 'WinnerTree';
+
+            if (username === ADMIN_USER && password === ADMIN_PASS) {
+                isAdminLoggedIn = true;
+                loginForm.classList.add('hidden');
+                showSection('settings');
+                adminButton.textContent = 'Admin Mode Active';
+                adminButton.disabled = true;
+                alert('Login Berhasil sebagai Admin!');
+            } else {
+                loginMessage.textContent = 'Username atau Password salah!';
+                loginMessage.classList.remove('hidden');
+            }
+        });
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            showSection('home');
+            adminButton.textContent = 'Admin Login';
+            adminButton.disabled = false;
+            alert('Anda telah Logout.');
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showSettingTab(tabId) {
+            document.querySelectorAll('.setting-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('.setting-tab').forEach(el => {
+                el.classList.remove('bg-yellow-500', 'text-gray-900');
+                el.classList.add('bg-gray-700', 'hover:bg-gray-600', 'text-white');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelector(`.setting-tab[data-tab="${tabId}"]`).classList.add('bg-yellow-500', 'text-gray-900');
+            document.querySelector(`.setting-tab[data-tab="${tabId}"]`).classList.remove('bg-gray-700', 'hover:bg-gray-600', 'text-white');
+            
+            renderAdminOptions();
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+             // Secara default, tampilkan tab Update Poin & Status
+             if (document.querySelector('.setting-tab[data-tab="updateTier"]')) {
+                 document.querySelector('.setting-tab[data-tab="updateTier"]').click();
+             }
+        });
+
+        // --- Logika Form Admin ---
+
+        // 1. Logika Update Poin & Status
+        formUpdateTier.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const playerName = document.getElementById('playerSelect').value;
+            const newStatus = document.getElementById('statusSelect').value === 'off';
+            const categoryKey = document.getElementById('categorySelect').value;
+            const newPoints = parseInt(document.getElementById('newPoints').value);
+            
+            const playerIndex = playersData.findIndex(p => p.name === playerName);
+            
+            if (playerIndex > -1) {
+                playersData[playerIndex].isOff = newStatus;
+                playersData[playerIndex][categoryKey] = newPoints;
+                
+                if (categoryKey === 'points') {
+                    playersData[playerIndex].tier = getTierName(newPoints);
+                }
+            }
+
+            const categoryDisplayName = categoryNameMap[categoryKey] ? categoryNameMap[categoryKey].replace(' Champions', '') : 'Overall';
+            
+            alert(`Selesai! Poin & Status pemain "${playerName}" untuk kategori ${categoryDisplayName} berhasil diperbarui. Poin Baru: ${newPoints}. Status: ${newStatus ? 'OFF' : 'AKTIF'}.`);
+            
+            renderRankings(currentCategory); 
+            renderListPemain();
+        });
+        
+        // 2. Logika Setting Tier Player
+        formSetAchievements.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const playerName = document.getElementById('playerAchievementsSelect').value;
+            const achievementsString = document.getElementById('currentAchievements').value.trim();
+            
+            // Bersihkan dan pisahkan string menjadi array, hapus spasi, dan filter string kosong
+            let newAchievements = achievementsString
+                .split(',')
+                .map(tier => tier.trim())
+                .filter(tier => tier.length > 0);
+                
+            const playerIndex = playersData.findIndex(p => p.name === playerName);
+            
+            if (playerIndex > -1) {
+                playersData[playerIndex].tiersAchieved = newAchievements;
+                
+                alert(`✅ Tier/Pencapaian pemain "${playerName}" berhasil diperbarui. Daftar Tier: ${newAchievements.join(', ')}`);
+            } else {
+                alert('Gagal! Pemain tidak ditemukan.');
+            }
+
+            // Re-render Ranking untuk menampilkan tier yang baru
+            renderRankings(currentCategory);
+        });
+
+        // 3. Logika Add Player
+        formAddPlayer.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const playerName = document.getElementById('newPlayerName').value;
+            const initialPoints = parseInt(document.getElementById('initialPoints').value);
+            const playerRegion = document.getElementById('newPlayerRegion').value;
+
+            if (playerName.trim() === '' || initialPoints < 0 || isNaN(initialPoints)) {
+                alert('Kamu Gagal. Harap periksa input Anda (Nama Pemain tidak boleh kosong dan Poin harus >= 0).');
+            } else {
+                playersData.push({
+                    id: playersData.length + 1,
+                    name: playerName,
+                    region: playerRegion,
+                    points: initialPoints,
+                    macePvpPoints: 0, 
+                    crystalPvpPoints: 0, 
+                    swordPvpPoints: 0, 
+                    tier: getTierName(initialPoints),
+                    tiersAchieved: initialPoints > 0 ? ['Starter Tier'] : [],
+                    isOff: false
+                });
+                
+                alert(`Selesai! Pemain baru (${playerName}) berhasil ditambahkan.`);
+                formAddPlayer.reset();
+                
+                // Perbarui semua opsi dan tampilan
+                renderAdminOptions();
+                renderRankings(currentCategory);
+                renderListPemain();
+            }
+        });
+        
+        // 4. Logika Delete Player
+        formDeletePlayer.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const playerName = document.getElementById('playerDeleteSelect').value;
+            
+            if (confirm(`APAKAH ANDA YAKIN ingin menghapus pemain ${playerName} secara permanen? Tindakan ini tidak dapat dibatalkan.`)) {
+                
+                const initialLength = playersData.length;
+                playersData = playersData.filter(p => p.name !== playerName);
+
+                if (playersData.length < initialLength) {
+                    alert(`✅ Pemain ${playerName} berhasil dihapus.`);
+                    
+                    renderAdminOptions();
+                    renderRankings(currentCategory);
+                    renderListPemain();
+                    
+                    showSection('home'); 
+                } else {
+                    alert('Gagal menghapus pemain. Mungkin nama pemain tidak ditemukan.');
+                }
+            }
+        });
+
+        // --- FUNGSI MODAL POP-UP ---
+
+        function closeModal() {
+            mainModal.classList.add('hidden');
+        }
+        
+        function showMotivation(person) {
+            let title = '';
+            let content = '';
+            
+            if (person === 'kaizo') {
+                title = 'Kaizo - Motivasi Web Developer 💻';
+                content = "Setiap baris kode adalah langkah menuju kesempurnaan. Jangan takut *bug*, karena itu adalah *challenge* untuk *level up* skill-mu! Teruslah *coding*, Developer Hebat!";
+            } else if (person === 'vell') {
+                title = 'Vell - Motivasi Penyemangat Hidup ✨';
+                content = "Hidup itu seperti game, ada saatnya kamu *down* dan *respawn*. Tapi ingat, setiap kesulitan adalah bekal untuk menjadi yang terkuat! Jangan pernah menyerah, sahabat terbaik!";
+            }
+            
+            modalTitle.textContent = title;
+            modalContent.textContent = content;
+            mainModal.classList.remove('hidden');
+        }
+
+        function showMaintenanceModal() {
+            modalTitle.textContent = 'GB Sastra 🚧';
+            modalContent.textContent = 'Saat ini menu GB Sastra sedang dalam perbaikan untuk pengembangan fitur yang lebih baik. Mohon maaf atas ketidaknyamanannya!';
+            mainModal.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
